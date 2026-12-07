@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet Tracker · Bharat Steel</title>
+<link rel="icon" href="/img/bsc-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css?v=20261207c">
+</head>
+<body>
+<div id="login" class="hidden"></div>
+<div id="shell" class="hidden">
+  <aside id="side">
+    <a href="#/" class="brand"><img src="/img/bsc-logo.png" alt="Bharat Steel"><span><b>Fleet Tracker</b><small>Bharat Steel (Chennai)</small></span></a>
+    <nav id="nav">
+      <div class="grp">Overview</div>
+      <a href="#/" data-r="dash">Dashboard</a>
+      <a href="#/pnl" data-r="pnl">P/L statement</a>
+      <div class="grp">Daily log</div>
+      <a href="#/trips" data-r="trips">Trips</a>
+      <a href="#/diesel" data-r="diesel">Diesel</a>
+      <a href="#/driver_exp" data-r="driver_exp">Driver expenses</a>
+      <a href="#/tolls" data-r="tolls">Toll (FASTag)</a>
+      <div class="grp">Vehicle care</div>
+      <a href="#/maintenance" data-r="maintenance">Maintenance &amp; tyres</a>
+      <a href="#/documents" data-r="documents">Documents <span class="nb" id="nbDocs"></span></a>
+      <div class="grp">Costs</div>
+      <a href="#/costs" data-r="costs">Fixed costs</a>
+      <a href="#/other_exp" data-r="other_exp">Other expenses <span class="nb" id="nbUncl"></span></a>
+      <div class="grp">Setup</div>
+      <a href="#/masters" data-r="masters">Vehicles &amp; drivers</a>
+      <a href="#/admin" data-r="admin" id="navAdmin" class="hidden">Admin</a>
+    </nav>
+    <div class="sidefoot">
+      <span id="sapState" class="sapst"></span>
+      <span id="who" class="who"></span>
+      <span class="links"><button class="lnk" id="chpw">Change password</button><button class="lnk" id="logout">Sign out</button></span>
+    </div>
+  </aside>
+  <div class="content"><main id="main"></main></div>
+</div>
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/xlsx.full.min.js" defer></script>
+<script src="/app.js?v=20261207c"></script>
+</body>
+</html>

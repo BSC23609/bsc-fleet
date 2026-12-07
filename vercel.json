@@ -1,0 +1,22 @@
+{
+  "regions": ["sin1"],
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://app.thebharatsteelgroup.com https://bsg-hub-one.vercel.app" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/(index.html|app.js|app.css)?",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    }
+  ],
+  "functions": {
+    "api/fleet.js": { "maxDuration": 60 },
+    "api/sap-push.js": { "maxDuration": 120 }
+  }
+}
