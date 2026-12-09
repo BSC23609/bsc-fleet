@@ -252,6 +252,13 @@ export function ensureSchema() {
     const [m1] = await sql`INSERT INTO fl_migrations (name) VALUES ('2026-12-09 add van MOHAN VEL') ON CONFLICT (name) DO NOTHING RETURNING name`;
     if (m1) await sql`INSERT INTO fl_vehicles (reg_no, vtype, active, dep_method, source, created_by, updated_by)
                       VALUES ('MOHAN VEL', 'Van', true, 'WDV', 'manual', 'system', 'system') ON CONFLICT (reg_no) DO NOTHING`;
+    const [m2] = await sql`INSERT INTO fl_migrations (name) VALUES ('2026-12-09 van MOHAN VEL is TN04AE3484, driver MOHAN VEL') ON CONFLICT (name) DO NOTHING RETURNING name`;
+    if (m2) {
+      await sql`UPDATE fl_vehicles SET reg_no = 'TN04AE3484', updated_at = now(), updated_by = 'system'
+                WHERE reg_no = 'MOHAN VEL' AND NOT EXISTS (SELECT 1 FROM fl_vehicles WHERE reg_no = 'TN04AE3484')`;
+      await sql`UPDATE fl_drivers SET vehicle_id = (SELECT id FROM fl_vehicles WHERE reg_no = 'TN04AE3484'), updated_at = now(), updated_by = 'system'
+                WHERE name = 'MOHAN VEL' AND EXISTS (SELECT 1 FROM fl_vehicles WHERE reg_no = 'TN04AE3484')`;
+    }
     // first admin from the environment (only while there are no users)
     const [{ u }] = await sql`SELECT COUNT(*)::int AS u FROM fl_users`;
     if (u === 0 && process.env.ADMIN_EMAIL) {
