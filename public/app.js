@@ -211,7 +211,7 @@ function editRow(t, row = {}, after, { title, groups } = {}) {
   const isNew = !row.id;
   const ro = !canEdit();
   let lastGroup = null;
-  const cols = spec.cols.filter(c => (c.k !== 'source') && (!c.ro || row[c.k]) && (!groups || groups.includes(c.group || '')));
+  const cols = spec.cols.filter(c => (c.k !== 'source') && c.form !== false && (!c.ro || row[c.k]) && (!groups || groups.includes(c.group || '')));
   const fields = cols.map(c => {
     let g = '';
     if ((c.group || null) !== lastGroup) { lastGroup = c.group || null; if (c.group) g = `<div class="grp-h">${esc(c.group)}</div>`; }
@@ -231,8 +231,6 @@ function editRow(t, row = {}, after, { title, groups } = {}) {
   const vs = $('[name=vehicle_id]', m), ds = $('[name=driver_id]', m);
   if (vs && ds && t !== 'drivers') vs.addEventListener('change', () => { if (!ds.value) { const d = S.drivers.find(x => x.vehicle_id === +vs.value && x.active); if (d) ds.value = d.id; } });
   if (isNew && vs && ds && vs.value && !ds.value) { const d = S.drivers.find(x => x.vehicle_id === +vs.value && x.active); if (d) ds.value = d.id; }
-  // diesel: amount = litres × rate
-  if (t === 'diesel') { const l = $('[name=litres]', m), r = $('[name=rate]', m), a = $('[name=amount]', m); const calc = () => { if (l.value && r.value) a.placeholder = inr(l.value * r.value, 2); }; l.oninput = r.oninput = calc; calc(); }
   $('#ex', m).onclick = closeModal;
   const del = $('#edel', m);
   if (del) del.onclick = async () => {

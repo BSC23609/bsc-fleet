@@ -27,6 +27,7 @@ export function getSql() {
 
 /* ============================== module definitions ============================== */
 // One definition per table drives the API (validation, list, save) and the screens (forms, tables).
+// form: false = kept in the database (SAP may fill it) but not shown on the add / edit form
 // type: text | textarea | num | int | date | datetime | month | bool | select | ref
 const V = { k: 'vehicle_id', label: 'Vehicle', type: 'ref', ref: 'vehicles', req: true };
 const D = { k: 'driver_id', label: 'Driver', type: 'ref', ref: 'drivers' };
@@ -83,7 +84,7 @@ export const SPECS = {
       { k: 'distance_km', label: 'Distance (km)', type: 'num', list: true },
       { k: 'purpose', label: 'Purpose', type: 'select', opts: ['Customer delivery', 'Purchase pickup', 'Internal transfer', 'Hire', 'Other'], def: 'Customer delivery', list: true },
       { k: 'customer', label: 'Customer / party', type: 'text', list: true },
-      { k: 'ref_doc', label: 'Invoice / doc no.', type: 'text', list: true },
+      { k: 'ref_doc', label: 'Invoice / doc no.', type: 'text', list: true, form: false },
       { k: 'tonnage', label: 'Tonnage (MT)', type: 'num', list: true },
       { k: 'amount_earned', label: 'Amount earned (₹)', type: 'num', list: true },
       { k: 'basis', label: 'How the amount was worked out', type: 'text', ro: true },
@@ -98,7 +99,7 @@ export const SPECS = {
       { ...V, list: true }, { ...D, list: true },
       { k: 'exp_type', label: 'Type', type: 'select', opts: ['Salary', 'Beta', 'Advance', 'Other'], req: true, def: 'Beta', list: true },
       { k: 'amount', label: 'Amount (₹)', type: 'num', req: true, list: true },
-      ...SRC, { k: 'notes', label: 'Notes', type: 'textarea', list: true }
+      ...SRC, { k: 'notes', label: 'Notes', type: 'textarea', list: true, form: false }
     ]
   },
   diesel: {
@@ -107,12 +108,12 @@ export const SPECS = {
       { k: 'fill_date', label: 'Date', type: 'date', req: true, list: true },
       { ...V, list: true }, { ...D, list: true },
       { k: 'litres', label: 'Litres', type: 'num', req: true, list: true },
-      { k: 'rate', label: 'Rate (₹/L)', type: 'num', list: true },
-      { k: 'amount', label: 'Amount (₹)', type: 'num', list: true, help: 'Blank = litres × rate' },
+      { k: 'rate', label: 'Rate (₹/L)', type: 'num', form: false },
+      { k: 'amount', label: 'Amount (₹)', type: 'num', req: true, list: true },
       { k: 'odometer', label: 'Odometer (km)', type: 'num', list: true },
       { k: 'station', label: 'Bunk / station', type: 'text', list: true },
-      { k: 'bill_no', label: 'Bill no.', type: 'text', list: true },
-      ...SRC, { k: 'notes', label: 'Notes', type: 'textarea' }
+      { k: 'bill_no', label: 'Bill no.', type: 'text', form: false },
+      ...SRC, { k: 'notes', label: 'Notes', type: 'textarea', form: false }
     ]
   },
   documents: {
@@ -137,12 +138,12 @@ export const SPECS = {
       { k: 'description', label: 'Work done', type: 'text', list: true },
       { k: 'vendor', label: 'Workshop / vendor', type: 'text', list: true },
       { k: 'amount', label: 'Amount (₹)', type: 'num', req: true, list: true },
-      { k: 'odometer', label: 'Odometer (km)', type: 'num' },
+      { k: 'odometer', label: 'Odometer (km)', type: 'num', form: false },
       { k: 'tyre_position', label: 'Tyre position(s)', type: 'text', help: 'For tyre changes, e.g. Front L/R, Rear 4' },
       { k: 'tyre_brand', label: 'Tyre brand / size', type: 'text' },
       { k: 'next_due_date', label: 'Next due on', type: 'date', list: true },
       { k: 'next_due_km', label: 'Next due at (km)', type: 'num' },
-      ...SRC, { k: 'notes', label: 'Notes', type: 'textarea' }
+      ...SRC, { k: 'notes', label: 'Notes', type: 'textarea', form: false }
     ]
   },
   tolls: {
