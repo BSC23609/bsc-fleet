@@ -49,7 +49,7 @@ function showLogin(msg) {
   el.innerHTML = `<div class="loginwrap">
     <section class="loginart"><div><img src="/img/bsc-logo.png" alt="" style="height:34px;background:#fff;border-radius:6px;padding:3px 6px"></div>
       <div><h1>Fleet Tracker</h1><p>Trips, diesel, driver costs, documents and the profit or loss of every Bharat Steel vehicle, updated from SAP every 15 minutes.</p></div>
-      <div><div class="road"><div class="plates">${['TN04AD3336', 'TN04AF6394', 'TN04AH1119', 'TN18BM8443', 'TN18BV5968', 'TN18CA0415'].map(r => plate(r, 'lg')).join('')}</div></div>
+      <div><div class="road"><div class="plates">${['TN04AD3336', 'TN04AE3484', 'TN04AF6394', 'TN04AH1119', 'TN18BM8443', 'TN18BV5968', 'TN18CA0415'].map(r => plate(r, 'lg')).join('')}</div></div>
       <p class="small">Bharat Steel (Chennai) Pvt. Ltd.</p></div></section>
     <section class="loginbox"><img src="/img/bsc-logo.png" alt="Bharat Steel"><h2>Sign in</h2><p class="muted" style="margin:0 0 20px">Use your email or employee code.</p>
     ${msg ? `<div class="banner bad">${esc(msg)}</div>` : ''}
@@ -87,8 +87,18 @@ async function loadMeta() {
   st.innerHTML = `<i></i>${!s.connected ? 'SAP not connected yet' : 'SAP updated ' + esc(s.at || '') + (s.ok ? '' : ' (failed)')}`;
   st.title = !s.connected ? 'The SAP task has not sent data yet' : s.ok ? 'Last SAP update' : s.message || '';
 }
+function showOffline() {
+  $('#shell').classList.add('hidden');
+  const el = $('#login'); el.classList.remove('hidden');
+  el.innerHTML = `<div class="offline"><img src="/icons/icon-192.png" alt="" width="96" height="96"><h1>You're offline</h1>
+    <p class="muted">Fleet Tracker needs the internet to load figures. Check the connection and try again.</p><button class="btn primary" id="retry">Retry</button></div>`;
+  $('#retry').onclick = () => location.reload();
+}
+window.addEventListener('online', () => { if ($('.offline')) location.reload(); });
 async function boot() {
-  const me = await api('/api/auth', { action: 'me' });
+  let me;
+  try { me = await api('/api/auth', { action: 'me' }); }
+  catch (e) { if (!navigator.onLine || e instanceof TypeError) return showOffline(); throw e; }
   HUB = me.hub || HUB; SSO = !!me.sso;
   if (!me.user) return showLogin();
   S.me = me.user;
@@ -636,3 +646,17 @@ async function pageAdmin(main) {
 }
 
 boot().catch(e => showLogin(e.message));
+
+/* ============================== installable app (PWA) ============================== */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.warn('service worker', e)));
+}
+(() => {
+  const btn = document.getElementById('installApp'); let ev = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (btn && !standalone) btn.classList.remove('hidden'); });
+  window.addEventListener('appinstalled', () => { ev = null; btn && btn.classList.add('hidden'); toast('Fleet Tracker installed'); });
+  if (btn) btn.onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; btn.classList.add('hidden'); };
+  window.addEventListener('offline', () => toast('You are offline – figures will update when the connection is back', 5000));
+  window.addEventListener('online', () => toast('Back online'));
+})();

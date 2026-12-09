@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fleet Tracker · Bharat Steel</title>
-<link rel="icon" href="/img/bsc-logo.png">
+<link rel="icon" href="/icons/favicon-64.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A2B66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fleet Tracker">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=20261207c">
+<link rel="stylesheet" href="/app.css?v=20261209a">
 </head>
 <body>
 <div id="login" class="hidden"></div>
@@ -37,6 +44,7 @@
     <div class="sidefoot">
       <span id="sapState" class="sapst"></span>
       <span id="who" class="who"></span>
+      <button class="lnk hidden" id="installApp">⤓ Install app</button>
       <span class="links"><button class="lnk" id="chpw">Change password</button><button class="lnk" id="logout">Sign out</button></span>
     </div>
   </aside>
@@ -45,6 +53,6 @@
 <div id="modalRoot"></div>
 <div id="toast" class="toast hidden" role="status"></div>
 <script src="/xlsx.full.min.js" defer></script>
-<script src="/app.js?v=20261207c"></script>
+<script src="/app.js?v=20261209a"></script>
 </body>
 </html>

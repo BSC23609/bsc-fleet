@@ -11,6 +11,14 @@
       ]
     },
     {
+      "source": "/(sw.js|manifest.webmanifest)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }]
+    },
+    {
       "source": "/(index.html|app.js|app.css)?",
       "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
     }
