@@ -247,6 +247,11 @@ export function ensureSchema() {
         await sql`INSERT INTO fl_drivers (name, vehicle_id, monthly_salary, sap_names, active, source)
                   SELECT ${name}, id, 21001, ${alt}, true, 'seed' FROM fl_vehicles WHERE reg_no = ${reg}`;
     }
+    // one-time data changes, each applied once per database
+    await sql`CREATE TABLE IF NOT EXISTS fl_migrations (name TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+    const [m1] = await sql`INSERT INTO fl_migrations (name) VALUES ('2026-12-09 add van MOHAN VEL') ON CONFLICT (name) DO NOTHING RETURNING name`;
+    if (m1) await sql`INSERT INTO fl_vehicles (reg_no, vtype, active, dep_method, source, created_by, updated_by)
+                      VALUES ('MOHAN VEL', 'Van', true, 'WDV', 'manual', 'system', 'system') ON CONFLICT (reg_no) DO NOTHING`;
     // first admin from the environment (only while there are no users)
     const [{ u }] = await sql`SELECT COUNT(*)::int AS u FROM fl_users`;
     if (u === 0 && process.env.ADMIN_EMAIL) {

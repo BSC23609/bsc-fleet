@@ -221,6 +221,21 @@ export default route(async (req, res) => {
     await deleteRow(b.t, +b.id, me);
     return send(res, 200, { ok: true });
   }
+  if (b.action === 'swap_driver') {
+    // put a driver on a vehicle; the vehicle's current driver takes over the vehicle the new driver leaves (or none)
+    const me = await needUser(req, { edit: true });
+    const sql = getSql(), vid = +b.vehicle_id, did = +b.driver_id;
+    const [v] = await sql`SELECT id, reg_no FROM fl_vehicles WHERE id = ${vid}`;
+    if (!v) throw fail(400, 'Pick a vehicle');
+    const [d] = await sql`SELECT id, name, vehicle_id FROM fl_drivers WHERE id = ${did} AND active`;
+    if (!d) throw fail(400, 'Pick a driver');
+    if (d.vehicle_id === vid) throw fail(400, `${d.name} already drives ${v.reg_no}`);
+    const olds = await sql`SELECT id, name FROM fl_drivers WHERE vehicle_id = ${vid} AND active AND id <> ${did}`;
+    for (const o of olds) await sql`UPDATE fl_drivers SET vehicle_id = ${d.vehicle_id}, updated_at = now(), updated_by = ${who(me)} WHERE id = ${o.id}`;
+    await sql`UPDATE fl_drivers SET vehicle_id = ${vid}, updated_at = now(), updated_by = ${who(me)} WHERE id = ${did}`;
+    await audit(who(me), 'swap_driver', { vehicle: v.reg_no, driver: d.name, from_vehicle_id: d.vehicle_id, moved: olds.map(o => o.name) });
+    return send(res, 200, { ok: true });
+  }
   if (b.action === 'tolls_import') {
     const me = await needUser(req, { edit: true });
     return send(res, 200, await importTolls(b, me));

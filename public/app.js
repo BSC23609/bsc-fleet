@@ -135,6 +135,7 @@ async function pageModule(t, main = $('#main'), opts = {}) {
   const f = S.filt[t] ||= { vehicle: '', from: spec.dateCol && t !== 'documents' ? thisMonth() + '-01' : '', to: spec.dateCol && t !== 'documents' ? monthEnd(thisMonth()) : '', q: '' };
   if (opts.vehicle !== undefined) f.vehicle = opts.vehicle;
   const listCols = spec.cols.filter(c => c.list);
+  if (t === 'vehicles') listCols.splice(listCols.findIndex(c => c.k === 'vtype') + 1, 0, { k: '_driver', label: 'Driver', type: 'text' });
   const head = opts.embedded ? `<h2 style="margin:0 0 12px;font-size:16px;font-weight:700">${esc(spec.label)}</h2>` : `<h1 class="pg">${esc(spec.label)}</h1><p class="pgsub">${moduleHelp(t)}</p>`;
   main.innerHTML = `${head}
     <div class="toolbar">
@@ -144,6 +145,7 @@ async function pageModule(t, main = $('#main'), opts = {}) {
       <input type="search" id="fq" placeholder="Search…" value="${esc(f.q)}">
       <span class="sp"></span>
       <button class="btn sec sm" id="fx">Excel</button>
+      ${canEdit() && (t === 'vehicles' || t === 'drivers') ? `<button class="btn sec" id="fsw">⇄ Swap driver</button>` : ''}
       ${canEdit() ? `<button class="btn primary" id="fa">+ Add</button>` : ''}
     </div>
     <div id="tb"><div class="empty">Loading…</div></div>`;
@@ -152,6 +154,7 @@ async function pageModule(t, main = $('#main'), opts = {}) {
     for (const k of ['vehicle', 'from', 'to', 'q']) if (f[k]) p.set(k, f[k]);
     const { rows } = await api('/api/fleet?' + p);
     S.lastRows = rows;
+    if (t === 'vehicles') rows.forEach(r => { r._driver = S.drivers.filter(d => d.vehicle_id === r.id && d.active).map(d => d.name).join(', '); });
     const nums = listCols.filter(c => c.type === 'num' && !['rate', 'odometer', 'capacity_mt', 'monthly_salary'].includes(c.k));
     $('#tb', main).innerHTML = !rows.length ? `<div class="card empty">Nothing here for this filter${canEdit() ? ' – use + Add' : ''}.</div>` :
       `<div class="tw"><table><thead><tr>${listCols.map(c => `<th class="${c.type === 'num' ? 'n' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead>
@@ -170,6 +173,7 @@ async function pageModule(t, main = $('#main'), opts = {}) {
   });
   let qt; $('#fq', main).oninput = e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value; load(); }, 300); };
   $('#fx', main).onclick = () => exportRows(spec.label, listCols, S.lastRows || []);
+  const fsw = $('#fsw', main); if (fsw) fsw.onclick = () => swapDriver(load);
   const fa = $('#fa', main); if (fa) fa.onclick = () => editRow(t, f.vehicle ? { vehicle_id: +f.vehicle } : {}, load);
   await load();
 }
@@ -249,6 +253,41 @@ function editRow(t, row = {}, after, { title, groups } = {}) {
     save.disabled = true;
     try { await api('/api/fleet', { action: 'save', t, row: out }); closeModal(); toast('Saved'); if (t === 'vehicles' || t === 'drivers') await loadMeta(); after && after(); }
     catch (e) { $('#eerr', m).textContent = e.message; save.disabled = false; }
+  };
+}
+
+/* ============================== swap driver ============================== */
+function swapDriver(after) {
+  const vs = S.vehicles.filter(v => v.active), ds = S.drivers.filter(d => d.active);
+  const reg = id => S.vehicles.find(v => v.id === +id)?.reg_no;
+  const on = vid => ds.filter(d => d.vehicle_id === +vid);
+  const m = modal(`<h2>Swap driver</h2>
+    <form id="sf"><div class="fg">
+      <div class="f"><label>Vehicle <span class="req">*</span></label><select name="vehicle_id"><option value=""></option>${vs.map(v => `<option value="${v.id}">${esc(plateText(v.reg_no))}</option>`).join('')}</select><div class="help" id="snow"></div></div>
+      <div class="f"><label>New driver <span class="req">*</span></label><select name="driver_id"><option value=""></option>${ds.map(d => `<option value="${d.id}">${esc(d.name)} – ${d.vehicle_id && reg(d.vehicle_id) ? 'now on ' + esc(plateText(reg(d.vehicle_id))) : 'no vehicle'}</option>`).join('')}</select></div>
+    </div></form>
+    <div class="banner info" id="sprev" style="display:none"></div>
+    <p class="small muted">Only the regular driver changes. Trips and expenses already entered keep the driver they have.</p>
+    <div class="err" id="serr"></div>
+    <div class="acts"><span class="sp"></span><button class="btn sec" id="sx">Close</button><button class="btn" id="ss">Swap</button></div>`);
+  const sv = $('[name=vehicle_id]', m), sd = $('[name=driver_id]', m), prev = $('#sprev', m);
+  const show = () => {
+    const cur = on(sv.value);
+    $('#snow', m).textContent = sv.value ? 'Now: ' + (cur.map(d => d.name).join(', ') || 'no driver') : '';
+    const d = ds.find(x => x.id === +sd.value);
+    if (!sv.value || !d) { prev.style.display = 'none'; return; }
+    if (d.vehicle_id === +sv.value) { prev.style.display = ''; prev.textContent = `${d.name} already drives this vehicle.`; return; }
+    const lines = [`${d.name} moves to ${plateText(reg(sv.value))}.`];
+    for (const o of cur.filter(o => o.id !== d.id)) lines.push(d.vehicle_id && reg(d.vehicle_id) ? `${o.name} moves to ${plateText(reg(d.vehicle_id))}.` : `${o.name} will have no vehicle.`);
+    prev.style.display = ''; prev.textContent = lines.join(' ');
+  };
+  sv.onchange = sd.onchange = show;
+  $('#sx', m).onclick = closeModal;
+  $('#ss', m).onclick = async () => {
+    if (!sv.value || !sd.value) { $('#serr', m).textContent = 'Pick a vehicle and a driver'; return; }
+    $('#ss', m).disabled = true;
+    try { await api('/api/fleet', { action: 'swap_driver', vehicle_id: +sv.value, driver_id: +sd.value }); closeModal(); toast('Driver swapped'); await loadMeta(); after && after(); }
+    catch (e) { $('#serr', m).textContent = e.message; $('#ss', m).disabled = false; }
   };
 }
 
